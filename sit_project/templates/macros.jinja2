@@ -1,0 +1,16 @@
+{% macro table(headers, rows) %}
+    <table>
+        <thead>
+            <tr>
+                {% for h in headers %}
+                    <th>{{ h }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in rows %}
+                {{ caller(r) }}
+            {% endfor %}
+        </tbody>
+    </table>
+{% endmacro %}

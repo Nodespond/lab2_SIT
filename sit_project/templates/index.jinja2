@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Данные продажи велосипедов</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            font-size: 14px;
+            margin: 20px;
+            background: #fafafa;
+        }
+        h1 {
+            margin-bottom: 16px;
+            color: #1a3c5e;
+        }
+        h2 {
+            margin: 8px 0 4px;
+            font-size: 15px;
+            color: #2c5282;
+        }
+        .row {
+            display: grid;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .row-2 {
+            grid-template-columns: 1fr 1fr;
+        }
+        .row-1 {
+            grid-template-columns: 1fr;
+        }
+        .block {
+            border: 1px solid #d1d5db;
+            padding: 12px;
+            background: white;
+            border-radius: 6px;
+            height: 38vh;
+            overflow: auto;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th, td {
+            border: 1px solid #e5e7eb;
+            padding: 6px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+        th {
+            background: #f3f4f6;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+        tr:nth-child(even) {
+            background: #f9fafb;
+        }
+    </style>
+</head>
+<body>
+
+<h1 align="center" >Данные продажи велосипедов</h1>
+
+{% from 'macros.jinja2' import table %}
+
+{# Справочники #}
+<div class="row row-2">
+    <div class="block">
+        <h2 align="center">Страны</h2>
+        {% call(c) table(['ID', 'Название'], countries) %}
+            <tr>
+                <td>{{ c.id }}</td>
+                <td>{{ c.name }}</td>
+            </tr>
+        {% endcall %}
+    </div>
+
+    <div class="block">
+        <h2 align="center">Регионы и Штаты</h2>
+        {% call(s) table(['ID', 'Название', 'Страна'], states) %}
+            <tr>
+                <td>{{ s.id }}</td>
+                <td>{{ s.name }}</td>
+                <td>{{ s.country.name }}</td>
+            </tr>
+        {% endcall %}
+    </div>
+</div>
+
+<div class="row row-2">
+    <div class="block">
+        <h2 align="center">Сегменты клиентов</h2>
+        {% call(seg) table(['ID', 'Возрастная группа', 'Пол'], customer_segments) %}
+            <tr>
+                <td>{{ seg.id }}</td>
+                <td>{{ seg.age_group }}</td>
+                <td>{{ seg.gender }}</td>
+            </tr>
+        {% endcall %}
+    </div>
+
+    <div class="block">
+        <h2 align="center">Продукты</h2>
+        {% call(p) table(['ID', 'Название', 'Категория', 'Подкатегория'], products) %}
+            <tr>
+                <td>{{ p.id }}</td>
+                <td>{{ p.name }}</td>
+                <td>{{ p.category }}</td>
+                <td>{{ p.subcategory }}</td>
+            </tr>
+        {% endcall %}
+    </div>
+</div>
+
+{# Продажи — теперь со всеми колонками #}
+<div class="row row-1">
+    <div class="block">
+        <h2 align="center">Данные продаж</h2>
+        {% call(s) table(
+            ['ID', 'Дата', 'Кол-во', 'Себестоимость ед.', 'Цена ед.', 'Себестоимость', 'Выручка', 'Прибыль', 'Регион', 'Сегмент', 'Продукт'],
+            all_sales
+        ) %}
+            <tr>
+                <td>{{ s.id }}</td>
+                <td>{{ s.sale_date }}</td>
+                <td>{{ s.order_quantity }}</td>
+                <td>{{ s.unit_cost }}</td>
+                <td>{{ s.unit_price }}</td>
+                <td>{{ s.cost }}</td>
+                <td>{{ s.revenue }}</td>
+                <td>{{ s.profit }}</td>
+                <td>{{ s.state.name if s.state else '-' }}</td>
+                <td>{{ s.customer_segment.age_group if s.customer_segment else '-' }} ({{ s.customer_segment.gender if s.customer_segment else '-' }})</td>
+                <td>{{ s.product.name }}</td>
+            </tr>
+        {% endcall %}
+    </div>
+</div>
+
+{# Статистика #}
+<h1 align="center">Статистика</h1>
+<div class="row row-2">
+    <div class="block">
+        <h2 align="center" >Топ стран по выручке</h2>
+        {% call(r) table(['Страна', 'Выручка'], revenue_by_country) %}
+            <tr>
+                <td>{{ r.state__country__name }}</td>
+                <td>{{ r.total_revenue }}</td>
+            </tr>
+        {% endcall %}
+    </div>
+
+    <div class="block">
+        <h2 align="center" >Топ продуктов по прибыли</h2>
+        {% call(p) table(['Продукт', 'Прибыль'], top_products) %}
+            <tr>
+                <td>{{ p.product__name }}</td>
+                <td>{{ p.total_profit }}</td>
+            </tr>
+        {% endcall %}
+    </div>
+</div>
+
+</body>
+</html>
