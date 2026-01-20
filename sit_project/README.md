@@ -1,16 +1,21 @@
-
-## Порядок запуска приложения
+## Порядок запуска приложения  
 
 ###Поднять PostgreSQL в Docker
-   ``` docker-compose up -d ```
+   ``` docker-compose up -d ```  
+   
 ###Активировать виртуальное окружение
  ```python -m venv env ```
- ```.\env\Scripts\activate ```
+ ```.\env\Scripts\activate ```  
+ 
 ###Установить зависимости
- ```pip install -r requirements.txt ```
+ ```pip install -r requirements.txt ```   
+ 
 ###Применить миграции
- ```python manage.py migrate ```
+ ```python manage.py migrate ```   
+ 
 ###Загрузить данные из CSV в базу
- ```python manage.py import_sales sales_data.csv ```
+ ```python manage.py import_sales sales_data.csv ```   
+ 
 ###Запустить Django-приложение
- ```python manage.py runserver ```
+ ```python manage.py runserver ```   
+ 
