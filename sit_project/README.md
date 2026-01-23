@@ -3,7 +3,7 @@
 ## Поднять PostgreSQL в Docker  
    ``` docker-compose up -d ```  
    
-## Активировать виртуальное окружение  
+## Активировать виртуальное окружение(пример команд):  
  ```python -m venv env ```
  ```.\env\Scripts\activate ```  
  
