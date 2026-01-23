@@ -13,7 +13,7 @@
 ## Применить миграции   
  ```python manage.py migrate ```   
  
-## Загрузить данные из CSV в базу   
+## Загрузить данные из CSV в базу( занимает около 1-1.5 минуты )   
  ```python manage.py import_sales sales_data.csv ```   
  
 ## Запустить Django-приложение   
