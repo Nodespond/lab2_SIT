@@ -35,8 +35,6 @@
             padding: 12px;
             background: white;
             border-radius: 6px;
-            height: 38vh;
-            overflow: auto;
             box-shadow: 0 1px 3px rgba(0,0,0,0.1);
         }
         table {
@@ -59,6 +57,19 @@
         tr:nth-child(even) {
             background: #f9fafb;
         }
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .button:hover {
+            background: #1d4ed8;
+        }
     </style>
 </head>
 <body>
@@ -67,10 +78,9 @@
 
 {% from 'macros.jinja2' import table %}
 
-{# Справочники #}
 <div class="row row-2">
     <div class="block">
-        <h2 align="center">Страны</h2>
+        <h1 align="center">Страны</h1>
         {% call(c) table(['ID', 'Название'], countries) %}
             <tr>
                 <td>{{ c.id }}</td>
@@ -80,7 +90,7 @@
     </div>
 
     <div class="block">
-        <h2 align="center">Регионы и Штаты</h2>
+        <h1 align="center">Регионы и Штаты</h1>
         {% call(s) table(['ID', 'Название', 'Страна'], states) %}
             <tr>
                 <td>{{ s.id }}</td>
@@ -93,7 +103,7 @@
 
 <div class="row row-2">
     <div class="block">
-        <h2 align="center">Сегменты клиентов</h2>
+        <h1 align="center">Сегменты клиентов</h1>
         {% call(seg) table(['ID', 'Возрастная группа', 'Пол'], customer_segments) %}
             <tr>
                 <td>{{ seg.id }}</td>
@@ -104,7 +114,7 @@
     </div>
 
     <div class="block">
-        <h2 align="center">Продукты</h2>
+        <h1 align="center">Продукты</h1>
         {% call(p) table(['ID', 'Название', 'Категория', 'Подкатегория'], products) %}
             <tr>
                 <td>{{ p.id }}</td>
@@ -116,36 +126,78 @@
     </div>
 </div>
 
-{# Продажи — теперь со всеми колонками #}
 <div class="row row-1">
     <div class="block">
-        <h2 align="center">Данные продаж</h2>
-        {% call(s) table(
-            ['ID', 'Дата', 'Кол-во', 'Себестоимость ед.', 'Цена ед.', 'Себестоимость', 'Выручка', 'Прибыль', 'Регион', 'Сегмент', 'Продукт'],
-            all_sales
-        ) %}
-            <tr>
-                <td>{{ s.id }}</td>
-                <td>{{ s.sale_date }}</td>
-                <td>{{ s.order_quantity }}</td>
-                <td>{{ s.unit_cost }}</td>
-                <td>{{ s.unit_price }}</td>
-                <td>{{ s.cost }}</td>
-                <td>{{ s.revenue }}</td>
-                <td>{{ s.profit }}</td>
-                <td>{{ s.state.name if s.state else '-' }}</td>
-                <td>{{ s.customer_segment.age_group if s.customer_segment else '-' }} ({{ s.customer_segment.gender if s.customer_segment else '-' }})</td>
-                <td>{{ s.product.name }}</td>
-            </tr>
-        {% endcall %}
+    <h1 align="center">Данные продаж</h1>
+
+    {% call(s) table(
+        [ 'Дата', 'Кол-во', 'Себестоимость ед.', 'Цена ед.', 'Себестоимость', 'Выручка', 'Прибыль', 'Регион', 'Сегмент', 'Продукт'],
+        page_obj
+    ) %}
+        <tr>
+            <td>{{ s.sale_date }}</td>
+            <td>{{ s.order_quantity }}</td>
+            <td>{{ s.unit_cost }}</td>
+            <td>{{ s.unit_price }}</td>
+            <td>{{ s.cost }}</td>
+            <td>{{ s.revenue }}</td>
+            <td>{{ s.profit }}</td>
+            <td>{{ s.state.name if s.state else '-' }}</td>
+            <td>{{ s.customer_segment.age_group if s.customer_segment else '-' }} ({{ s.customer_segment.gender if s.customer_segment else '-' }})</td>
+            <td>{{ s.product.name }}</td>
+        </tr>
+    {% endcall %}
+    </div>
+
+    <div style="margin-top: 20px; text-align: center; font-size: 14px;">
+        {% if page_obj.has_other_pages %}
+
+            {% set current = page_obj.number %}
+            {% set total   = page_obj.paginator.num_pages %}
+
+            {% set start = current - 2 %}
+            {% set end   = current + 2 %}
+
+            {% if start < 1 %}{% set start = 1 %}{% endif %}
+            {% if end > total %}{% set end = total %}{% endif %}
+
+            {% if start > 2 %}
+                <a href="?page=1" style="margin: 0 4px; padding: 6px 10px; text-decoration: none; color: #2563eb; border: 1px solid #d1d5db; border-radius: 4px;">1</a>
+                {% if start > 3 %}
+                    <span style="margin: 0 4px; color: #6b7280;">...</span>
+                {% endif %}
+            {% endif %}
+
+            {% for num in range(start, end + 1) %}
+                {% if current == num %}
+                    <span style="margin: 0 4px; padding: 6px 10px; background: #2563eb; color: white; border-radius: 4px; font-weight: bold;">{{ num }}</span>
+                {% else %}
+                    <a href="?page={{ num }}" style="margin: 0 4px; padding: 6px 10px; text-decoration: none; color: #2563eb; border: 1px solid #d1d5db; border-radius: 4px;">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if end < total - 1 %}
+                <span style="margin: 0 4px; color: #6b7280;">...</span>
+                <a href="?page={{ total }}" style="margin: 0 4px; padding: 6px 10px; text-decoration: none; color: #2563eb; border: 1px solid #d1d5db; border-radius: 4px;">{{ total }}</a>
+            {% elif end < total %}
+                <a href="?page={{ total }}" style="margin: 0 4px; padding: 6px 10px; text-decoration: none; color: #2563eb; border: 1px solid #d1d5db; border-radius: 4px;">{{ total }}</a>
+            {% endif %}
+
+            <div style="margin-top: 12px; color: #4b5563;">
+                Страница {{ current }} из {{ total }} • Всего: {{ page_obj.paginator.count }} записей
+            </div>
+
+        {% endif %}
+        </div>
+    <div style="margin-top: 16px; text-align: center;">
+        <a href="/product_sales/" class="button">Редактировать таблицу</a>
     </div>
 </div>
 
-{# Статистика #}
 <h1 align="center">Статистика</h1>
 <div class="row row-2">
     <div class="block">
-        <h2 align="center" >Топ стран по выручке</h2>
+        <h1 align="center" >Топ стран по выручке</h1>
         {% call(r) table(['Страна', 'Выручка'], revenue_by_country) %}
             <tr>
                 <td>{{ r.state__country__name }}</td>
@@ -155,7 +207,7 @@
     </div>
 
     <div class="block">
-        <h2 align="center" >Топ продуктов по прибыли</h2>
+        <h1 align="center" >Топ продуктов по прибыли</h1>
         {% call(p) table(['Продукт', 'Прибыль'], top_products) %}
             <tr>
                 <td>{{ p.product__name }}</td>
@@ -166,4 +218,17 @@
 </div>
 
 </body>
+<script>
+
+  window.addEventListener('beforeunload', function() {
+    sessionStorage.setItem('scrollPosition', window.scrollY);
+  });
+
+  window.addEventListener('load', function() {
+    const savedPosition = sessionStorage.getItem('scrollPosition');
+    if (savedPosition) {
+      window.scrollTo(0, parseInt(savedPosition));
+    }
+  });
+</script>
 </html>
