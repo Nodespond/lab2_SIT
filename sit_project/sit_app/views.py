@@ -1,7 +1,10 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.db.models import Sum
+from django.urls import reverse
+
 from .models import Country, State, CustomerSegment, Product, Sale
 from django.core.paginator import Paginator
+from .forms import SaleForm
 
 
 def index(request):
@@ -43,4 +46,29 @@ def index(request):
     }
 
     return render(request, 'index.jinja2', context)
+
+def product_sales_view(request):
+    from django.urls import reverse  # если ещё не импортировано
+
+    if request.method == 'POST':
+        form = SaleForm(request.POST)
+        if form.is_valid():
+            # Сохраним с расчётом в шаге 2
+            pass  # пока держим placeholder, исправим в шаге 2
+    else:
+        form = SaleForm()
+
+    # Пагинация
+    sales_qs = Sale.objects.select_related('product', 'state', 'customer_segment').order_by('-sale_date')
+    ITEMS_PER_PAGE = 25
+    paginator = Paginator(sales_qs, ITEMS_PER_PAGE)
+    page_number = request.GET.get('page', 1)
+    page_obj = paginator.get_page(page_number)
+
+    context = {
+        'form': form,
+        'page_obj': page_obj,  # вместо sales
+        'index_url': reverse('index'),
+    }
+    return render(request, 'prod_sales.jinja2', context)
 
