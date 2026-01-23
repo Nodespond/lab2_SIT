@@ -9,9 +9,6 @@ class SaleForm(forms.ModelForm):
             'order_quantity',
             'unit_cost',
             'unit_price',
-            'cost',
-            'revenue',
-            'profit',
             'state',
             'customer_segment',
             'product',
@@ -21,7 +18,4 @@ class SaleForm(forms.ModelForm):
             'order_quantity': forms.NumberInput(attrs={'min': 1}),
             'unit_cost': forms.NumberInput(attrs={'step': '0.01'}),
             'unit_price': forms.NumberInput(attrs={'step': '0.01'}),
-            'cost': forms.NumberInput(attrs={'step': '0.01', 'readonly': 'readonly'}),
-            'revenue': forms.NumberInput(attrs={'step': '0.01', 'readonly': 'readonly'}),
-            'profit': forms.NumberInput(attrs={'step': '0.01', 'readonly': 'readonly'}),
         }

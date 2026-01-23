@@ -51,10 +51,41 @@ def product_sales_view(request):
     from django.urls import reverse  # если ещё не импортировано
 
     if request.method == 'POST':
-        form = SaleForm(request.POST)
-        if form.is_valid():
-            # Сохраним с расчётом в шаге 2
-            pass  # пока держим placeholder, исправим в шаге 2
+        action = request.POST.get('action')
+        sale_id = request.POST.get('sale_id')
+
+        if sale_id:
+            try:
+                sale = Sale.objects.get(id=sale_id)
+            except Sale.DoesNotExist:
+                sale = None
+
+            if action == 'delete' and sale:
+                sale.delete()
+                return redirect('product_sales')
+
+            elif action == 'save' and sale:
+                form = SaleForm(request.POST, instance=sale)
+                if form.is_valid():
+                    instance = form.save(commit=False)
+                    instance.cost = instance.unit_cost * instance.order_quantity
+                    instance.revenue = instance.unit_price * instance.order_quantity
+                    instance.profit = instance.revenue - instance.cost
+                    instance.save()
+                    return redirect('product_sales')
+            # если форма невалидна или sale не найден — просто продолжаем
+
+        # Добавление новой записи (как было раньше)
+        else:
+            form = SaleForm(request.POST)
+            if form.is_valid():
+                instance = form.save(commit=False)
+                instance.cost = instance.unit_cost * instance.order_quantity
+                instance.revenue = instance.unit_price * instance.order_quantity
+                instance.profit = instance.revenue - instance.cost
+                instance.save()
+                return redirect('product_sales')
+
     else:
         form = SaleForm()
 
@@ -69,6 +100,9 @@ def product_sales_view(request):
         'form': form,
         'page_obj': page_obj,  # вместо sales
         'index_url': reverse('index'),
+        'products': Product.objects.all().order_by('name'),
+        'states': State.objects.all().order_by('name'),
+        'customer_segments': CustomerSegment.objects.all(),
     }
     return render(request, 'prod_sales.jinja2', context)
 
