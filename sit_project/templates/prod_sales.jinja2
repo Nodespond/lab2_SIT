@@ -241,11 +241,9 @@
     </tbody>
 </table>
 
-{# ─────────────── Пагинация ─────────────── #}
 <div style="margin: 32px 0 40px; text-align: center; font-size: 14px;">
     {% if page_obj.has_other_pages %}
 
-        {# Страницы #}
         {% set current = page_obj.number %}
         {% set total   = page_obj.paginator.num_pages %}
 
@@ -255,7 +253,6 @@
         {% if start < 1 %}{% set start = 1 %}{% endif %}
         {% if end > total %}{% set end = total %}{% endif %}
 
-        {# Первая страница, если далеко #}
         {% if start > 2 %}
             <a href="?page=1" style="margin: 0 4px; padding: 8px 14px; text-decoration: none; color: #2563eb; border: 1px solid #d1d5db; border-radius: 6px;">1</a>
             {% if start > 3 %}
@@ -263,7 +260,6 @@
             {% endif %}
         {% endif %}
 
-        {# Основные страницы #}
         {% for num in range(start, end + 1) %}
             {% if current == num %}
                 <span style="margin: 0 4px; padding: 8px 14px; background: #2563eb; color: white; border-radius: 6px; font-weight: bold;">{{ num }}</span>
@@ -272,7 +268,6 @@
             {% endif %}
         {% endfor %}
 
-        {# Последняя страница, если далеко #}
         {% if end < total - 1 %}
             <span style="margin: 0 4px; color: #6b7280; padding: 8px 4px;">...</span>
             <a href="?page={{ total }}" style="margin: 0 4px; padding: 8px 14px; text-decoration: none; color: #2563eb; border: 1px solid #d1d5db; border-radius: 6px;">{{ total }}</a>
@@ -287,7 +282,6 @@
     {% endif %}
 </div>
 
-<!-- Модальное окно для редактирования -->
 <div id="editModal" class="modal">
     <div class="modal-content">
         <span id="closeModal" style="position:absolute; right:20px; top:10px; font-size:28px; cursor:pointer; color:#666;">&times;</span>
@@ -378,7 +372,6 @@
 
             const row = this.closest('tr');
 
-            // Заполняем поля из data-атрибутов и cell
             document.getElementById('sale_id').value = row.dataset.saleId;
             document.getElementById('edit_sale_date').value = row.querySelector('td:nth-child(1)').textContent.trim();
             document.getElementById('edit_order_quantity').value = row.querySelector('td:nth-child(2)').textContent.trim();
@@ -388,7 +381,7 @@
             document.getElementById('edit_state').value = row.dataset.stateId || '';
             document.getElementById('edit_customer_segment').value = row.dataset.segmentId;
 
-            document.getElementById('editForm').action = '';  // POST на текущий URL
+            document.getElementById('editForm').action = '';
             document.getElementById('editModal').style.display = 'flex';
         });
     });
@@ -397,7 +390,6 @@
         document.getElementById('editModal').style.display = 'none';
     });
 
-    // Закрытие по клику вне модалки
     window.addEventListener('click', function(e) {
         if (e.target === document.getElementById('editModal')) {
             document.getElementById('editModal').style.display = 'none';

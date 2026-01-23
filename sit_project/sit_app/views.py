@@ -48,7 +48,6 @@ def index(request):
     return render(request, 'index.jinja2', context)
 
 def product_sales_view(request):
-    from django.urls import reverse  # если ещё не импортировано
 
     if request.method == 'POST':
         action = request.POST.get('action')
@@ -73,9 +72,7 @@ def product_sales_view(request):
                     instance.profit = instance.revenue - instance.cost
                     instance.save()
                     return redirect('product_sales')
-            # если форма невалидна или sale не найден — просто продолжаем
 
-        # Добавление новой записи (как было раньше)
         else:
             form = SaleForm(request.POST)
             if form.is_valid():
@@ -89,7 +86,7 @@ def product_sales_view(request):
     else:
         form = SaleForm()
 
-    # Пагинация
+    #пагинация
     sales_qs = Sale.objects.select_related('product', 'state', 'customer_segment').order_by('-sale_date')
     ITEMS_PER_PAGE = 25
     paginator = Paginator(sales_qs, ITEMS_PER_PAGE)
@@ -98,7 +95,7 @@ def product_sales_view(request):
 
     context = {
         'form': form,
-        'page_obj': page_obj,  # вместо sales
+        'page_obj': page_obj,
         'index_url': reverse('index'),
         'products': Product.objects.all().order_by('name'),
         'states': State.objects.all().order_by('name'),
